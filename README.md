@@ -1,13 +1,36 @@
-# SwiftUI Keyboard Manager
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-design/cover-dark.png">
+  <img src="docs/readme-design/cover.png" width="936" alt="SwiftUI Keyboard Manager. The active text editor scrolls above the iPhone keyboard.">
+</picture>
 
-Keep your focused input in view — without rewriting your SwiftUI fields.
+**Keep the field you’re editing above the keyboard.**
 
-A small, dependency-free Swift package for keyboard-synchronized vertical scrolling.
-Built from a real form used in Native Mobile.
+I built this for a form in NativeMobile. You can keep your `TextField` and `TextEditor` and add one modifier to the `ScrollView`.
 
-> Build support: iOS 17+, Swift 6, Xcode 16+.
-> Keyboard behavior targets iPhone and iPad; macOS uses a plain ScrollView fallback.
-> A successful build is not a guarantee across every OS, keyboard, or container.
+<p><a href="#install">Install</a> · <a href="#use-your-existing-swiftui-inputs">Try it</a> · <a href="#see-it-in-action">Watch the demo</a> · <a href="#container-contract">Supported layouts</a></p>
+
+## One modifier
+
+Use a vertical `ScrollView` with an eager `VStack`. Apply the modifier directly to the scroll view. For `List`, `Form` and lazy stacks, check the [layout limits](#container-contract) first.
+
+```swift
+import SwiftUI
+import SwiftUIKeyboardManager
+
+// Inside your view’s body, with name and notes stored in @State.
+ScrollView {
+    VStack {
+        TextField("Name", text: $name)
+        TextEditor(text: $notes).frame(height: 160)
+    }
+}
+.keyboardManager(dismiss: .onDrag)
+```
+
+In the [sample app](#sample-app), tap the lower text editor. The field should scroll above the software keyboard. Drag to dismiss it.
+
+**iOS 17+ · Swift 6 · Xcode 16+**  
+Keyboard handling targets iPhone and iPad. On macOS the modifier falls back to a plain scroll view. Test the keyboards and containers you support.
 
 ## See it in action
 
