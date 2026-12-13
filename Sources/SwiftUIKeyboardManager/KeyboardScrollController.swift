@@ -195,20 +195,26 @@ final class KeyboardScrollController<Content: View>: UIViewController, UIScrollV
     }
 
     @objc private func keyboardChanged(_ notification: Notification) {
-        guard view.window != nil, let info = notification.userInfo,
-              activeInput != nil || scroll.focusedMarker != nil || !keyboardScreenFrame.isNull else { return }
+        guard view.window != nil, let info = notification.userInfo else { return }
         if let screen = notification.object as? UIScreen,
            screen !== view.window?.screen { return }
-        if notification.name == UIResponder.keyboardWillHideNotification, mode == .interactive {
-            scroll.focusedMarker = nil
-            onUserScroll()
-        }
-        keyboardScreenFrame = notification.name == UIResponder.keyboardWillHideNotification
+        let isHide = notification.name == UIResponder.keyboardWillHideNotification
+        let wasTracking = activeInput != nil || scroll.focusedMarker != nil || !keyboardScreenFrame.isNull
+        // Record the frame even before an input in this scroll view begins editing. A
+        // `UITextView` posts the keyboard notification before `textDidBeginEditing` (a
+        // `UITextField` posts them the other way round), so dropping it here left
+        // `inputBeganEditing` with no keyboard frame and the text view under the keyboard.
+        keyboardScreenFrame = isHide
             ? .null : (info[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .null)
         let duration = (info[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0
         let curve = (info[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber)?.uintValue ?? 0
         animationEnd = ProcessInfo.processInfo.systemUptime + duration
         animationOptions = [UIView.AnimationOptions(rawValue: curve << 16), .beginFromCurrentState, .allowUserInteraction]
+        guard wasTracking else { return }
+        if isHide, mode == .interactive {
+            scroll.focusedMarker = nil
+            onUserScroll()
+        }
         adjustForKeyboard()
     }
 
